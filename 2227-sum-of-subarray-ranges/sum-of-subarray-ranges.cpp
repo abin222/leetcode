@@ -1,66 +1,49 @@
-
 class Solution {
 public:
     long long subArrayRanges(vector<int>& nums) {
-        int n = nums.size();
+        stack<int> minst;
+        stack<int> maxst;
+        long long minsum = 0;
+        long long maxsum = 0;
+        int size = nums.size();
+        for(int i=0; i<size; i++){
+            // traverse min stack
+            while(!minst.empty() && nums[minst.top()] >= nums[i]){
+                int index = minst.top();
+                minst.pop();
 
-        vector<int> left(n), right(n);
-        stack<int> st;
+                int l = (minst.empty()) ? -1 : minst.top();
+                long long contribution = (1LL * nums[index] * (i - index) * (index - l));
+                minsum += contribution;
+            }
+            minst.push(i);
 
-        long long maxi = 0, mini = 0;
+            while(!maxst.empty() && nums[maxst.top()] <= nums[i]){
+                int index = maxst.top();
+                maxst.pop();
 
-        // Maximum contribution: previous greater
-        for (int i = 0; i < n; i++) {
-            while (!st.empty() && nums[st.top()] <= nums[i])
-                st.pop();
-
-            left[i] = st.empty() ? -1 : st.top();
-            st.push(i);
+                int l = (maxst.empty()) ? -1 : maxst.top();
+                long long contribution = (1LL * nums[index] * (i - index) * (index - l));
+                maxsum += contribution;
+            }
+            maxst.push(i);
         }
 
-        while (!st.empty()) st.pop();
-
-        // Maximum contribution: next greater or equal
-        for (int i = n - 1; i >= 0; i--) {
-            while (!st.empty() && nums[st.top()] < nums[i])
-                st.pop();
-
-            right[i] = st.empty() ? n : st.top();
-            st.push(i);
+        while(!minst.empty()){
+            int index = minst.top();
+            minst.pop();
+            int l = (minst.empty()) ? -1 : minst.top();
+            long long contribution = (1LL * nums[index] * (size - index) * (index - l));
+            minsum += contribution;
         }
 
-        for (int i = 0; i < n; i++) {
-            maxi += (long long)nums[i] *
-                    (i - left[i]) * (right[i] - i);
+        while(!maxst.empty()){
+            int index = maxst.top();
+            maxst.pop();
+            int l = (maxst.empty()) ? -1 : maxst.top();
+            long long contribution = (1LL * nums[index] * (size - index) * (index - l));
+            maxsum += contribution;
         }
-
-        while (!st.empty()) st.pop();
-
-        // Minimum contribution: previous smaller
-        for (int i = 0; i < n; i++) {
-            while (!st.empty() && nums[st.top()] >= nums[i])
-                st.pop();
-
-            left[i] = st.empty() ? -1 : st.top();
-            st.push(i);
-        }
-
-        while (!st.empty()) st.pop();
-
-        // Minimum contribution: next smaller or equal
-        for (int i = n - 1; i >= 0; i--) {
-            while (!st.empty() && nums[st.top()] > nums[i])
-                st.pop();
-
-            right[i] = st.empty() ? n : st.top();
-            st.push(i);
-        }
-
-        for (int i = 0; i < n; i++) {
-            mini += (long long)nums[i] *
-                    (i - left[i]) * (right[i] - i);
-        }
-
-        return maxi - mini;
+        return maxsum - minsum;
     }
 };
