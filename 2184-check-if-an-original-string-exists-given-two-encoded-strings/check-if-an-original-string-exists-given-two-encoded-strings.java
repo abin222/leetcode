@@ -1,83 +1,66 @@
 
 class Solution {
-
-    Set<String> visited = new HashSet<>();
-
+    private byte[][][] memo;
     public boolean possiblyEquals(String s1, String s2) {
+        int n = s1.length();
+        int m = s2.length();
+        memo = new byte[n + 1][m + 1][2001];
+        for (int i = 0; i <= n; i++) {
+            for (int j = 0; j <= m; j++) {
+                Arrays.fill(memo[i][j], (byte)-1);
+            }
+        }
         return dfs(s1, s2, 0, 0, 0);
     }
-
     private boolean dfs(String s1, String s2,
                         int i, int j, int diff) {
-
-        String key = i + "," + j + "," + diff;
-
-        if (visited.contains(key)) {
-            return false;
+        if (memo[i][j][diff + 1000] != -1) {
+            return memo[i][j][diff + 1000] == 1;
         }
-
         if (i == s1.length() && j == s2.length()) {
             return diff == 0;
         }
-
-        visited.add(key);
-
-        // Parse numbers from s1
+        boolean ans = false;
         int num = 0;
-
+        // Parse numbers from s1
         for (int p = i; p < s1.length()
                 && Character.isDigit(s1.charAt(p)); p++) {
-
             num = num * 10 + s1.charAt(p) - '0';
-
             if (dfs(s1, s2, p + 1, j, diff + num)) {
-                return true;
+                ans = true;
+                break;
             }
         }
-
         // Parse numbers from s2
-        num = 0;
-
-        for (int p = j; p < s2.length()
-                && Character.isDigit(s2.charAt(p)); p++) {
-
-            num = num * 10 + s2.charAt(p) - '0';
-
-            if (dfs(s1, s2, i, p + 1, diff - num)) {
-                return true;
+        if (!ans) {
+            num = 0;
+            for (int p = j; p < s2.length()
+                    && Character.isDigit(s2.charAt(p)); p++) {
+                num = num * 10 + s2.charAt(p) - '0';
+                if (dfs(s1, s2, i, p + 1, diff - num)) {
+                    ans = true;
+                    break;
+                }
             }
         }
-
-        // Consume unmatched character from s2
-        if (diff > 0 && j < s2.length()
+        // Consume unmatched characters
+        if (!ans && diff > 0 && j < s2.length()
                 && Character.isLetter(s2.charAt(j))) {
-
-            if (dfs(s1, s2, i, j + 1, diff - 1)) {
-                return true;
-            }
+            ans = dfs(s1, s2, i, j + 1, diff - 1);
         }
-
-        // Consume unmatched character from s1
-        if (diff < 0 && i < s1.length()
+        if (!ans && diff < 0 && i < s1.length()
                 && Character.isLetter(s1.charAt(i))) {
-
-            if (dfs(s1, s2, i + 1, j, diff + 1)) {
-                return true;
-            }
+            ans = dfs(s1, s2, i + 1, j, diff + 1);
         }
-
-        // Both sides aligned: compare letters
-        if (diff == 0 && i < s1.length()
+        // Compare matching letters
+        if (!ans && diff == 0
+                && i < s1.length()
                 && j < s2.length()
-                && Character.isLetter(s1.charAt(i))
-                && Character.isLetter(s2.charAt(j))
-                && s1.charAt(i) == s2.charAt(j)) {
-
-            if (dfs(s1, s2, i + 1, j + 1, 0)) {
-                return true;
-            }
+                && s1.charAt(i) == s2.charAt(j)
+                && Character.isLetter(s1.charAt(i))) {
+            ans = dfs(s1, s2, i + 1, j + 1, 0);
         }
-
-        return false;
+        memo[i][j][diff + 1000] = (byte)(ans ? 1 : 0);
+        return ans;
     }
 }
